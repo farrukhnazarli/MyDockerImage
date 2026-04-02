@@ -1,0 +1,40 @@
+version: "3.8"
+
+services:
+  course:
+    image: postgres:17
+    container_name: course
+    restart: always
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: test
+    ports:
+      - "1111:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - demo-network
+
+  my-app-image:
+    image: farrukhn99/mytestimage:v2
+    container_name: image_test
+    depends_on:
+      - course
+    environment:
+      DB_HOST: course
+      DB_PORT: 5432
+      DB_NAME: test
+      DB_USERNAME: test
+      DB_PASSWORD: test
+    ports:
+      - "4444:8080"
+    networks:
+      - demo-network
+
+volumes:
+  postgres_data:
+
+networks:
+  demo-network:
+    driver: bridge
